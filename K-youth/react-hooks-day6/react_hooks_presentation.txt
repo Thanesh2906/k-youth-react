@@ -1,0 +1,317 @@
+# React Hooks: useState, useEffect, and Fetching Data from FastAPI
+## Author: Your Name
+## Date: July 15, 2025
+
+---
+
+### Slide 1: Title
+**React Hooks: useState, useEffect, and Fetching Data from FastAPI**  
+Author: Your Name  
+Date: July 15, 2025
+
+---
+
+### Slide 2: Agenda
+- Introduction to React Hooks
+- Understanding useState
+- Understanding useEffect
+- Fetching Data from FastAPI
+- Displaying Dynamic Data
+- Best Practices
+- Activities and Q&A
+
+---
+
+### Slide 3: What are React Hooks?
+- Introduced in React 16.8 to manage state and side effects in functional components.
+- Eliminates the need for class components in many cases.
+- Common hooks: useState, useEffect, useContext, etc.
+- Focus today: useState and useEffect.
+
+---
+
+### Slide 4: What is useState?
+- A hook to add state to functional components.
+- Returns a state variable and a function to update it.
+- Syntax: const [state, setState] = useState(initialState);
+
+---
+
+### Slide 5: useState Example
+```javascript
+import React, { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </div>
+  );
+}
+```
+- `count` is the state variable, `setCount` updates it.
+- Updates trigger re-renders with the new state.
+
+---
+
+### Slide 6: Discussion: useState
+- When would you use useState in a project?
+- What types of data can useState manage (e.g., numbers, strings, objects)?
+- How does setState differ from class-based this.setState?
+**Activity (10 min):** Pair up and write a component using useState to toggle a boolean value (e.g., show/hide text).
+
+---
+
+### Slide 7: What is useEffect?
+- Handles side effects in functional components (e.g., data fetching, subscriptions).
+- Runs after every render by default.
+- Syntax: useEffect(() => { effect }, [dependencies]);
+- Optional dependency array controls when the effect runs.
+
+---
+
+### Slide 8: useEffect Example
+```javascript
+import React, { useState, useEffect } from 'react';
+
+function Timer() {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSeconds(seconds => seconds + 1);
+    }, 1000);
+    return () => clearInterval(interval); // Cleanup
+  }, []); // Empty array: runs once on mount
+
+  return <p>Seconds: {seconds}</p>;
+}
+```
+- useEffect sets up a timer and cleans up on unmount.
+- Empty dependency array ensures it runs only once.
+
+---
+
+### Slide 9: useEffect Dependencies
+- Dependency array ([dependencies]) controls when useEffect runs:
+  - [] (empty): Runs once on mount and cleanup on unmount.
+  - [dep1, dep2]: Runs when dep1 or dep2 changes.
+  - No array: Runs after every render.
+- Common pitfall: Missing dependencies can cause bugs.
+
+---
+
+### Slide 10: Break (10 minutes)
+**Short Break: Grab a coffee or stretch!**
+
+---
+
+### Slide 11: What is FastAPI?
+- A modern, fast Python web framework for building APIs.
+- Asynchronous, built on Starlette and Pydantic.
+- Example endpoint: GET /items returns JSON data.
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/items")
+async def read_items():
+    return [{"id": 1, "name": "Item 1"}, {"id": 2, "name": "Item 2"}]
+```
+
+---
+
+### Slide 12: Using fetch with FastAPI
+```javascript
+import React, { useState, useEffect } from 'react';
+
+function ItemList() {
+  const [items, setItems] = useState([]);
+
+  useEffect(() => {
+    fetch('http://localhost:8000/items')
+      .then(response => response.json())
+      .then(data => setItems(data))
+      .catch(error => console.error('Error:', error));
+  }, []); // Fetch once on mount
+
+  return (
+    <ul>
+      {items.map(item => (
+        <li key={item.id}>{item.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+---
+
+### Slide 13: Handling Loading and Errors
+```javascript
+function ItemList() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch('http://localhost:8000/items')
+      .then(response => {
+        if (!response.ok) throw new Error('Network error');
+        return response.json();
+      })
+      .then(data => {
+        setItems(data);
+        setLoading(false);
+      })
+      .catch(error => {
+        setError(error.message);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
+  return (
+    <ul>
+      {items.map(item => (
+        <li key={item.id}>{item.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+---
+
+### Slide 14: Activity: Build a Data-Fetching Component (20 min)
+- In pairs, create a React component that:
+  - Fetches data from a mock FastAPI endpoint (use https://jsonplaceholder.typicode.com/posts).
+  - Uses useState for data, loading, and error states.
+  - Uses useEffect to fetch data on mount.
+  - Displays the data in a list.
+- Share your code with the class.
+
+---
+
+### Slide 15: Break (10 minutes)
+**Second Break: Discuss your activity results!**
+
+---
+
+### Slide 16: Dynamic Data in React
+- Use state to store fetched data.
+- Map over arrays to render lists dynamically.
+- Example: Rendering a list of items from FastAPI.
+```javascript
+function ItemList({ items }) {
+  return (
+    <ul>
+      {items.map(item => (
+        <li key={item.id} className="p-2 border-b">
+          {item.name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+---
+
+### Slide 17: Styling with Tailwind CSS
+- Use Tailwind CSS for quick, responsive styling.
+- Include via CDN for simplicity.
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/babel-standalone@7/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    // React code here
+  </script>
+</body>
+</html>
+```
+
+---
+
+### Slide 18: Complete Example
+```javascript
+function App() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch('http://localhost:8000/items')
+      .then(response => response.json())
+      .then(data => {
+        setItems(data);
+        setLoading(false);
+      })
+      .catch(error => {
+        setError(error.message);
+        setLoading(false);
+      });
+  }, []);
+
+  return (
+    <div className="p-4 max-w-md mx-auto">
+      <h1 className="text-2xl font-bold mb-4">Items</h1>
+      {loading && <p className="text-gray-500">Loading...</p>}
+      {error && <p className="text-red-500">Error: {error}</p>}
+      <ul className="space-y-2">
+        {items.map(item => (
+          <li key={item.id} className="p-2 bg-gray-100 rounded">
+            {item.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+---
+
+### Slide 19: Best Practices
+- Always include a `key` prop when mapping lists.
+- Handle loading and error states for better UX.
+- Use cleanup functions in useEffect to prevent memory leaks.
+- Keep components small and reusable.
+- Validate FastAPI responses (e.g., check response.ok).
+
+---
+
+### Slide 20: Final Activity: Build a Mini-App (30 min)
+- Create a React app that:
+  - Fetches data from https://jsonplaceholder.typicode.com/users.
+  - Displays user names and emails in a styled list (use Tailwind CSS).
+  - Includes a button to toggle between showing all users and only the first 5.
+- Use useState and useEffect.
+- Present your app to the class.
+
+---
+
+### Slide 21: Q&A and Wrap-Up
+- Questions about useState, useEffect, or fetching data?
+- Key takeaways:
+  - useState manages state in functional components.
+  - useEffect handles side effects like data fetching.
+  - Combine with fetch and FastAPI for dynamic apps.
+- Resources:
+  - React Docs: https://react.dev
+  - FastAPI Docs: https://fastapi.tiangolo.com
+
+---
